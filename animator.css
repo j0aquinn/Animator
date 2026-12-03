@@ -1,0 +1,1149 @@
+/* All styling for the Animator app. The .gleam files only attach class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  isolation: isolate;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  position: relative;
+  z-index: 0;
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+.drawing-select-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+  flex-shrink: 0;
+}
+.drawing-select-bar select {
+  flex: 1;
+  min-width: 0;
+  background: #0d0d1a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+.drawing-select-bar.has-delete select {
+  flex: 1 1 auto;
+  max-width: calc(100% - 148px);
+}
+
+/* Floats above the Built-ins control; hidden while that panel is open. */
+.editor-floats {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  /* Sit lower so extract / ☰ hug Built-ins with less empty gap. */
+  bottom: 4px;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.editor-floats .icon-btn {
+  pointer-events: auto;
+}
+.editor-floats-right {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+  pointer-events: auto;
+}
+/* Open menu replaces ☰; column grows upward from the shared baseline. */
+.editor-menu-open {
+  padding: 6px;
+  background: rgba(26, 26, 46, 0.96);
+  border: 1px solid #4a4a8a;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.editor-menu-header {
+  display: flex;
+  justify-content: flex-end;
+  align-self: stretch;
+}
+.editor-menu-btn {
+  width: 28px;
+  padding: 3px 0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  box-sizing: border-box;
+}
+/* Match .combine-close: compact × in the top-right of the menu. */
+.editor-menu-close {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-width: 1.75rem;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 3px 8px;
+}
+.code-panel:has(.reference[open]) .editor-floats {
+  display: none;
+}
+
+.load-warning {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  width: min(320px, calc(100% - 28px));
+  padding: 12px 14px;
+  background: rgba(26, 26, 46, 0.96);
+  border: 1px solid #4a4a8a;
+  border-radius: 6px;
+  color: #e8d8b0;
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+/* Combination replace warning — centered over the animation canvas. */
+.canvas-area > .load-warning.canvas-dialog {
+  z-index: 30;
+}
+
+.break-time {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  width: min(320px, calc(100% - 28px));
+  padding: 12px 14px;
+  background: rgba(26, 26, 46, 0.96);
+  border: 1px solid #4a4a8a;
+  border-radius: 6px;
+  color: #e8d8b0;
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+.break-time-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.break-time-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.load-warning p {
+  margin: 0 0 10px;
+}
+.load-warning-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Match canvas void (OUTSIDE_FILL) so letterboxing around the square
+     canvas isn't a second, lighter backdrop. */
+  background: #04040a;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error). Overlay so it doesn't push the
+   canvas or controls out of the pane. */
+.output {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  max-width: min(40%, 320px);
+  max-height: 30%;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+  pointer-events: none;
+  opacity: 0.7;
+  z-index: 5;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* Clock steppers + Replay sit in the top-left of the animation pane (to the
+   right of reveal-code when the code column is hidden). */
+.playback-controls {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.app.code-hidden .playback-controls {
+  left: 48px;
+}
+.clock-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.clock-step {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 14px;
+}
+.clock-readout {
+  width: 4.2rem;
+  background: #0d0d1a;
+  color: #b8a888;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  text-align: right;
+}
+.clock-readout:focus {
+  outline: none;
+  border-color: #8ab4ff;
+  color: #e8d8b0;
+}
+.slider-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.2;
+}
+.shape-readout,
+.speed-readout {
+  width: 2.6rem;
+  margin-left: 0;
+  padding: 1px 4px;
+  font-size: 12px;
+  line-height: 1.2;
+  height: 1.35em;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+.replay-btn {
+  font-size: 12px;
+}
+
+/* Bottom-right: camera controls beside or above the slider stack. */
+.right-controls {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.right-controls-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 8px;
+}
+.right-controls-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+/* Fixed width so opening Customize does not stretch Combine / Customize buttons. */
+.slider-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 220px;
+  box-sizing: border-box;
+  position: relative;
+}
+.combine-toggle,
+.customize-toggle {
+  width: 100%;
+  font-size: 12px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+}
+/* Below Combine (z-index 12) so a overlapping combine panel can be dragged clear. */
+.customize-panel {
+  position: relative;
+  z-index: 11;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(26, 26, 46, 0.96);
+  border: 1px solid #4a4a8a;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.customize-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.customize-panel-title {
+  color: #e8d8b0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.customize-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.customize-label {
+  color: #b8a888;
+  font-size: 12px;
+}
+.customize-size-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.customize-size-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #d4c5a0;
+  font-size: 12px;
+}
+.customize-size-field .clock-readout {
+  width: 2.8rem;
+  padding: 2px 4px;
+  font-size: 12px;
+}
+.customize-apply {
+  font-size: 12px;
+  padding: 3px 7px;
+  white-space: nowrap;
+}
+.customize-color {
+  width: 100%;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #0d0d1a;
+  cursor: pointer;
+}
+.customize-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d4c5a0;
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.customize-reset {
+  width: 100%;
+  justify-content: center;
+  font-size: 12px;
+}
+
+/* Zoom −/+ and Default view — always outside pop-ups; compact width in both
+   beside-stack and above-stack layouts, right-aligned with the stack. */
+.camera-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  flex-shrink: 0;
+  width: max-content;
+}
+.camera-zoom-row {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+}
+.camera-zoom-btn {
+  flex: 1;
+  min-width: 2rem;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 4px 8px;
+}
+.camera-home {
+  position: relative;
+}
+.camera-home-btn {
+  width: 100%;
+  font-size: 11px;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.camera-home-mini {
+  position: absolute;
+  display: none;
+  font-size: 9px;
+  line-height: 1;
+  padding: 2px 4px;
+  min-width: 0;
+  z-index: 2;
+}
+.camera-home:hover .camera-home-mini {
+  display: inline-flex;
+}
+.camera-home-set {
+  right: 2px;
+  bottom: 2px;
+}
+.camera-home-reset {
+  left: 2px;
+  bottom: 2px;
+}
+
+/* Upper-right popup listing drawings composited onto the canvas. */
+.combine-panel {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(240px, calc(100% - 24px));
+  max-height: min(70%, 420px);
+  padding: 10px 12px;
+  background: rgba(26, 26, 46, 0.96);
+  border: 1px solid #4a4a8a;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.combine-panel.combine-panel-moved,
+.combine-panel.dragging {
+  /* Sit above the code column while free-floating. */
+  z-index: 40;
+  max-height: min(70vh, 420px);
+}
+.combine-panel.dragging {
+  opacity: 0.95;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+.combine-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #e8d8b0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.combine-drag-handle {
+  flex: 1;
+  min-width: 0;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.combine-panel.dragging .combine-drag-handle {
+  cursor: grabbing;
+}
+.combine-header-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  flex-shrink: 0;
+  position: relative;
+}
+.combine-menu-wrap {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+.combine-menu-btn {
+  flex-shrink: 0;
+  width: 28px;
+  /* Match .combine-close vertical padding so heights align. */
+  padding: 3px 0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  box-sizing: border-box;
+}
+.combine-menu-btn.open {
+  background: #3a4a6a;
+  border-color: #6a8aca;
+  color: #e8f0ff;
+}
+.combine-view-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 168px;
+  padding: 8px;
+  background: rgba(26, 26, 46, 0.98);
+  border: 1px solid #4a4a8a;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.combine-chrome-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.combine-chrome-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #d4c5a0;
+  white-space: nowrap;
+}
+.combine-close {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-width: 1.75rem;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 3px 8px;
+}
+.combine-add {
+  width: 100%;
+  background: #0d0d1a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+.combine-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+.combine-layer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.layer-name {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.layer-name.active {
+  background: #4a6aaa;
+  border-color: #8ab4ff;
+  color: #f0f6ff;
+}
+.layer-vis {
+  flex-shrink: 0;
+  width: 28px;
+  padding: 5px 0;
+  opacity: 0.35;
+}
+.layer-vis.on {
+  opacity: 1;
+  background: #2a4a3a;
+  border-color: #5a9a6a;
+  color: #c8f0d0;
+}
+.combine-remove,
+.combine-offsets,
+.combine-merge,
+.combine-origin {
+  width: 100%;
+  font-size: 12px;
+}
+.combine-merge-row,
+.combine-origin-row,
+.combine-combo-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+}
+.combine-merge-row .combine-merge,
+.combine-origin-row .combine-origin {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+.combine-combo-row .combine-combo-load {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  background: #0d0d1a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.combine-combo-row .combine-combo-save {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  font-size: 12px;
+}
+.combine-combo-row .combine-combo-save:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.combine-merge-cancel,
+.combine-origin-cancel {
+  flex-shrink: 0;
+  width: 28px;
+  padding: 5px 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.combine-offsets.open,
+.combine-merge.open,
+.combine-origin.open {
+  background: #3a4a6a;
+  border-color: #6a8aca;
+  color: #e8f0ff;
+}
+.origin-confirm {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(26, 26, 46, 0.96);
+  border: 1px solid #4a4a8a;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.origin-confirm-label {
+  color: #e8d8b0;
+  font-size: 13px;
+}
+.origin-confirm-actions {
+  display: flex;
+  gap: 8px;
+}
+.origin-confirm-ok {
+  background: #2a4a3a;
+  border-color: #5a9a6a;
+}
+.canvas-area.origin-picking .canvas {
+  cursor: crosshair;
+}
+.canvas-coords {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 6;
+  padding: 4px 8px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  color: #cfe3ff;
+  background: rgba(10, 10, 20, 0.72);
+  border: 1px solid #3a3a5a;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.canvas-coords:empty {
+  display: none;
+}
+.tutorial-active.tutorial-focus-canvas-coords .canvas-coords:empty {
+  display: block;
+  min-width: 8rem;
+  min-height: 1.2em;
+}
+.copy-toast {
+  position: absolute;
+  z-index: 20;
+  transform: translate(10px, -120%);
+  padding: 4px 8px;
+  font-size: 12px;
+  color: #e8f0ff;
+  background: rgba(42, 74, 58, 0.95);
+  border: 1px solid #5a9a6a;
+  border-radius: 4px;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.layer-merge {
+  flex-shrink: 0;
+  width: 28px;
+  padding: 5px 0;
+  font-size: 11px;
+  opacity: 0.35;
+}
+.layer-merge.on {
+  opacity: 1;
+  background: #4a3a6a;
+  border-color: #9a7aca;
+  color: #e8d8ff;
+}
+.layer-offset {
+  flex-shrink: 0;
+  width: 4.2rem;
+  background: #0d0d1a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  padding: 5px 6px;
+  font-size: 12px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  text-align: right;
+}
+.layer-offset:focus {
+  outline: none;
+  border-color: #8ab4ff;
+}
+
+/* Shape and speed sliders stacked in the bottom-right corner. */
+.slider-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(26, 26, 46, 0.9);
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+}
+.slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #d4c5a0;
+  font-size: 12px;
+}
+.slider-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.slider-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.slider-default,
+.slider-zero {
+  font-size: 11px;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+.slider-zero {
+  min-width: 1.6rem;
+  justify-content: center;
+}
+.slider-row input[type="range"] {
+  width: 100%;
+}
+
+/* Always fill the animation pane so CSS letterboxing never clips the view.
+   canvas.mjs uses a uniform scale (shorter edge) and paints the leftover
+   bands in the void colour, so drawings stay unstretched at any zoom. */
+.canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Tutorial overlay (always above code + canvas) ─────────────────────── */
+.tutorial-overlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 100000;
+  pointer-events: none;
+  /* Own compositor layer so <canvas> cannot paint over the cards. */
+  transform: translateZ(0);
+}
+.tutorial-overlay-dim {
+  background: rgba(4, 4, 12, 0.45);
+}
+/* Path / code / drawings steps: leave the code column clear; dim only canvas. */
+.tutorial-overlay-undim-code {
+  background: transparent;
+}
+.app.tutorial-undim-code .canvas-area::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 4, 12, 0.45);
+  pointer-events: none;
+  z-index: 40;
+}
+/* Shape / Speed steps: leave sliders clear; dim the code column. */
+.tutorial-overlay-undim-sliders {
+  background: transparent;
+}
+.app.tutorial-undim-sliders .code-col::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 4, 12, 0.45);
+  pointer-events: none;
+  z-index: 50;
+}
+.tutorial-card {
+  pointer-events: auto;
+  position: fixed;
+  z-index: 100001;
+  max-width: min(360px, calc(100vw - 24px));
+  padding: 14px 16px;
+  background: rgba(26, 26, 46, 0.98);
+  border: 1px solid #4a4a8a;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tutorial-card-center {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.tutorial-card-welcome {
+  max-width: min(520px, calc(100vw - 24px));
+  padding: 18px 20px;
+  gap: 14px;
+}
+.tutorial-card-welcome .tutorial-text {
+  font-size: 16px;
+  line-height: 1.45;
+}
+.tutorial-card-welcome .tutorial-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.tutorial-card-near.tutorial-near-code {
+  left: 24px;
+  top: 28%;
+}
+.tutorial-card-near.tutorial-near-builtins {
+  left: 24px;
+  bottom: 160px;
+}
+.tutorial-card-near.tutorial-near-builtins-fade {
+  left: 24px;
+  top: 18%;
+  bottom: auto;
+}
+.tutorial-card-near.tutorial-near-canvas {
+  left: 50%;
+  top: 18%;
+  transform: translateX(-50%);
+}
+/* Sit just above the Combine drawings button (bottom-right stack). */
+.tutorial-card-near.tutorial-near-shape,
+.tutorial-card-near.tutorial-near-speed {
+  right: 24px;
+  bottom: 280px;
+  top: auto;
+}
+.tutorial-card-near.tutorial-near-playback {
+  left: max(24px, 42%);
+  top: 72px;
+}
+.tutorial-card-near.tutorial-near-replay {
+  left: max(24px, 42%);
+  top: 128px;
+}
+.tutorial-card-near.tutorial-near-drawing-select {
+  left: 24px;
+  top: 56px;
+}
+.tutorial-card-near.tutorial-near-save-as-new,
+.tutorial-card-near.tutorial-near-create-new,
+.tutorial-card-near.tutorial-near-extract {
+  left: 24px;
+  bottom: 72px;
+}
+.tutorial-card-near.tutorial-near-drawing-delete,
+.tutorial-card-near.tutorial-near-drawing-load {
+  left: 24px;
+  top: 56px;
+}
+.tutorial-card-near.tutorial-near-combine,
+.tutorial-card-near.tutorial-near-combine-layers,
+.tutorial-card-near.tutorial-near-combine-remove,
+.tutorial-card-near.tutorial-near-combine-offsets,
+.tutorial-card-near.tutorial-near-combine-origin,
+.tutorial-card-near.tutorial-near-combine-merge,
+.tutorial-card-near.tutorial-near-combine-combos,
+.tutorial-card-near.tutorial-near-combine-menu {
+  right: 24px;
+  top: 72px;
+}
+/* Just left of the bottom-right stack (220px wide) so it sits beside Customize. */
+.tutorial-card-near.tutorial-near-customize {
+  right: 256px;
+  left: auto;
+  bottom: 100px;
+}
+.tutorial-card-near.tutorial-near-camera {
+  right: 260px;
+  bottom: 200px;
+}
+.tutorial-card-near.tutorial-near-canvas-coords {
+  left: max(24px, 42%);
+  bottom: 48px;
+}
+.tutorial-card-near.tutorial-near-toggle-code {
+  left: 24px;
+  top: 48px;
+}
+.app.code-hidden .tutorial-card-near.tutorial-near-toggle-code {
+  left: 24px;
+  top: 56px;
+}
+.tutorial-text {
+  margin: 0;
+  color: #e8d8b0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.tutorial-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+/* Uniform blue tutorial buttons (no green primary). */
+.tutorial-card .icon-btn {
+  background: #2a3a5a;
+  border-color: #5a7aaa;
+  color: #d8e4f4;
+}
+.tutorial-card .icon-btn:hover {
+  background: #3a4a6a;
+}
+/* Outline only — do not raise target z-index above the overlay (that let the
+   canvas composite over the cards). */
+.tutorial-active.tutorial-focus-code [data-tutorial="code"],
+.tutorial-active.tutorial-focus-builtins [data-tutorial="builtins"],
+.tutorial-active.tutorial-focus-builtins-fade [data-tutorial="builtins"],
+.tutorial-active.tutorial-focus-canvas [data-tutorial="canvas"],
+.tutorial-active.tutorial-focus-shape [data-tutorial="shape"],
+.tutorial-active.tutorial-focus-speed [data-tutorial="speed"],
+.tutorial-active.tutorial-focus-playback [data-tutorial="playback"],
+.tutorial-active.tutorial-focus-replay [data-tutorial="replay"],
+.tutorial-active.tutorial-focus-save-as-new [data-tutorial="save-as-new"],
+.tutorial-active.tutorial-focus-create-new [data-tutorial="create-new"],
+.tutorial-active.tutorial-focus-create-new [data-tutorial="rename"],
+.tutorial-active.tutorial-focus-extract [data-tutorial="extract"],
+.tutorial-active.tutorial-focus-drawing-delete [data-tutorial="drawing-delete"],
+.tutorial-active.tutorial-focus-drawing-load [data-tutorial="drawing-load"],
+.tutorial-active.tutorial-focus-combine [data-tutorial="combine"],
+.tutorial-active.tutorial-focus-combine-layers [data-tutorial="combine-layers"],
+.tutorial-active.tutorial-focus-combine-remove [data-tutorial="combine-remove"],
+.tutorial-active.tutorial-focus-combine-offsets [data-tutorial="combine-offsets"],
+.tutorial-active.tutorial-focus-combine-origin [data-tutorial="combine-origin"],
+.tutorial-active.tutorial-focus-combine-merge [data-tutorial="combine-merge"],
+.tutorial-active.tutorial-focus-combine-combos [data-tutorial="combine-combos"],
+.tutorial-active.tutorial-focus-combine-menu [data-tutorial="combine-menu"],
+.tutorial-active.tutorial-focus-customize [data-tutorial="customize"],
+.tutorial-active.tutorial-focus-camera [data-tutorial="camera"],
+.tutorial-active.tutorial-focus-canvas-coords [data-tutorial="canvas-coords"],
+.tutorial-active.tutorial-focus-toggle-code [data-tutorial="toggle-code"],
+/* Path demo: undimmed code column also gets the spotlight ring (not on
+   drawing-select — that step intentionally highlights nothing). */
+.app.tutorial-undim-code.tutorial-focus-canvas [data-tutorial="code"] {
+  outline: 2px solid #8ab4ff;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.tutorial-active.tutorial-focus-code [data-tutorial="code"],
+.tutorial-active.tutorial-focus-shape [data-tutorial="shape"],
+.tutorial-active.tutorial-focus-speed [data-tutorial="speed"] {
+  outline: 2px solid #8ab4ff;
+  outline-offset: 3px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 3px rgba(138, 180, 255, 0.35);
+  background-color: rgba(20, 28, 48, 0.95);
+}
+
